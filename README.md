@@ -14,8 +14,6 @@ A modern Lovelace card that lets you create one-shot timers from your dashboard.
 
 ## Screenshots
 
-> 📸 _Replace the placeholders below with your own screenshots. Drop the images into `docs/` (or any folder you like) and update the paths._
-
 | Empty card on a dashboard | Active timer with countdown | Edit running timer |
 | --- | --- | --- |
 | ![Empty card](docs/screenshot-empty.jpg) | ![Active timer](docs/screenshot-running-timer.jpg) | ![Edit dialog](docs/screenshot-adjust-duration.jpg) |
