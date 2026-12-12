@@ -10,7 +10,7 @@
  * Heavy lifting (entity picker, dialog, text fields) is delegated to HA's
  * own registered components, which we compose via innerHTML.
  */
-(() => {
+const __timerCardInit = () => {
   "use strict";
 
   const CARD_VERSION = "0.1.11";
@@ -4280,4 +4280,9 @@
     "color:white;background:#03a9f4;font-weight:700;border-radius:3px 0 0 3px;padding:2px 4px",
     "color:#03a9f4;background:white;font-weight:700;border-radius:0 3px 3px 0;padding:2px 4px;border:1px solid #03a9f4",
   );
-})();
+};
+// HA's frontend swaps window.customElements for a scoped-registry polyfill
+// during boot. Extra modules can run before that; anything defined on the
+// native registry beforehand is invisible to Lovelace. Wait for HA to boot.
+if (customElements.get("home-assistant")) __timerCardInit();
+else customElements.whenDefined("home-assistant").then(__timerCardInit);
