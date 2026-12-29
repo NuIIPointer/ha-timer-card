@@ -4,7 +4,6 @@
 [![Hassfest](https://github.com/NuIIPointer/ha-timer-card/actions/workflows/validate.yaml/badge.svg)](https://github.com/NuIIPointer/ha-timer-card/actions/workflows/validate.yaml)
 [![GitHub Release](https://img.shields.io/github/v/release/NuIIPointer/ha-timer-card?include_prereleases)](https://github.com/NuIIPointer/ha-timer-card/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![hacs_custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 
 A modern Lovelace card that lets you create one-shot timers from your dashboard. When a timer expires, the integration sets the entity you chose to the value you picked. Works with switches, lights, numbers, climate, covers, fans, selects, media players, locks, vacuums, humidifiers, water heaters, sirens, valves and lawn mowers. Timers run server-side and survive Home Assistant restarts.
 
@@ -40,36 +39,31 @@ A modern Lovelace card that lets you create one-shot timers from your dashboard.
 
 ## Installation
 
-### Method 1 — One-click install via HACS (recommended)
+Installing takes **two steps**: download Timer Card, then add its integration. The card only appears in the card picker after the second step.
 
-> Requires [HACS](https://hacs.xyz) ≥ 2.0 already installed.
+### Method 1 — Home Assistant Marketplace or HACS (recommended)
 
-Click the button below to add Timer Card as a custom HACS repository on your Home Assistant instance:
+The Marketplace is built into Home Assistant 2026.11 and later and replaces HACS. On older versions, use [HACS](https://hacs.xyz) 2.0 or later. The button works with both.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=NuIIPointer&repository=ha-timer-card&category=integration)
+**Step 1: Download**
 
-Then click **Download** → **Restart Home Assistant**.
+[![Open your Home Assistant instance and open this repository.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=NuIIPointer&repository=ha-timer-card&category=integration)
 
-After the restart, click the button below to add the integration:
+Confirm adding the repository and download Timer Card. If Home Assistant asks for a restart, restart it.
+
+If the button doesn't work, add `https://github.com/NuIIPointer/ha-timer-card` by hand as a custom repository of type **Integration**, in **Settings → Marketplace** or in HACS.
+
+**Step 2: Add the integration**
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=timer_card)
 
-Finally add the card to any dashboard: **Edit dashboard → Add card → search „Timer Card"**.
+Or go to **Settings → Devices & Services → Add Integration → Timer Card**.
 
-### Method 2 — Manual HACS install
+**Step 3: Add the card**
 
-1. In Home Assistant, open **HACS** from the sidebar.
-2. Click the **⋮** menu (top right) → **Custom repositories**.
-3. Paste `https://github.com/NuIIPointer/ha-timer-card` into _Repository_.
-4. Choose **Integration** in _Type_ → **Add**.
-5. Back on the HACS dashboard, search for **Timer Card** → **Download** → **Restart Home Assistant**.
-6. After restart, go to **Settings → Devices & Services → Add Integration → Timer Card** (or use the button below).
+Reload the browser page once (in the app: close and reopen it). Then open a dashboard: **Edit dashboard → Add card → search „Timer Card"**.
 
-   [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=timer_card)
-
-7. Add the card to any dashboard: **Edit dashboard → Add card → search „Timer Card"**.
-
-### Method 3 — Manual installation (without HACS, via Samba / FTPS / Studio Code Server)
+### Method 2 — Manual installation (via Samba / FTPS / Studio Code Server)
 
 1. Download the latest release from the [releases page](https://github.com/NuIIPointer/ha-timer-card/releases).
 2. Extract the archive.
@@ -210,7 +204,7 @@ action:
 
 ## How it works
 
-The package ships **one HACS integration** that contains both the Python backend and the Lovelace card asset:
+The package ships **one integration** that contains both the Python backend and the Lovelace card asset:
 
 ```
 custom_components/timer_card/
@@ -232,8 +226,12 @@ custom_components/timer_card/
 
 ## Troubleshooting
 
+- **„Timer Card" is missing from the card picker**
+  Check that the integration is added under Settings → Devices & Services, not only downloaded. Then reload the browser page.
+- **„Configuration error" / „Custom element doesn't exist: timer-card"**
+  Update to 0.1.14 or later. Older versions of the card could load too early while Home Assistant was still starting in the browser.
 - **„sensor.timer_card not found" inside the card**
-  The integration isn't installed or hasn't loaded yet. Make sure you've completed step 5 of the Install section (Settings → Devices & Services → Add Integration → Timer Card) and restarted HA.
+  The integration isn't added or hasn't loaded yet. Add it under Settings → Devices & Services → Add Integration → Timer Card.
 - **„Konfigurationsfehler / No card type configured" after editing the card**
   Hard-reload the browser (Cmd/Ctrl + Shift + R) — the cached card JS is out of date. Each release ships with a cache-busting version query parameter.
 - **A timer doesn't fire after HA restart**
