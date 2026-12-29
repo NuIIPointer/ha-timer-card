@@ -4,10 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.14] - Unreleased
 
 ### Fixed
-- Card intermittently showing "Configuration error" (`Custom element doesn't exist: timer-card`), mostly on the first load after opening the app or browser (#2). The card script is loaded via `add_extra_js_url` and could define its elements before the HA frontend replaced `window.customElements` with its scoped-registry polyfill, leaving them invisible to Lovelace. Registration now waits until `home-assistant` is defined.
+- Card intermittently showing "Configuration error" (`Custom element doesn't exist: timer-card`), mostly on the first load after opening the app or browser (#2). The card script is loaded via `add_extra_js_url` and could define its elements before the HA frontend replaced `window.customElements` with its scoped-registry polyfill, leaving them invisible to Lovelace. Registration now waits until `home-assistant` is defined. Thanks @anessi (#3).
+- Removing the integration now also stops loading the card script.
+
+### Changed
+- README: installation through the Home Assistant Marketplace (2026.11 and later), which replaces HACS. Step 2, adding the integration, is now called out, because the card only appears after it.
 
 ## [0.1.13] - 2026-05-18
 

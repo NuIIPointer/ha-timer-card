@@ -14,5 +14,6 @@
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/NuIIPointer/ha-timer-card/issues",
   "requirements": [],
-  "version": "0.1.13"
+  "single_config_entry": true,
+  "version": "0.1.14"
 }

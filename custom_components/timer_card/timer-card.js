@@ -13,7 +13,7 @@
 const __timerCardInit = () => {
   "use strict";
 
-  const CARD_VERSION = "0.1.11";
+  const CARD_VERSION = "0.1.14";
   const SENSOR_ENTITY = "sensor.timer_card";
   // Domains where the user can normally set a value via the HA UI. Entities
   // outside this list (sensors, binary_sensors, device_tracker, weather, etc.)

@@ -9,12 +9,14 @@ Provides:
 from __future__ import annotations
 
 import logging
-import os
 import uuid
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
 
+from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CoreState, HomeAssistant, ServiceCall, callback
@@ -22,6 +24,8 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -631,20 +635,42 @@ class TimerStore:
         )
 
 
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the Lovelace card file.
+
+    Static paths can't be unregistered, so this happens once per HA run and
+    not per config entry.
+    """
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(FRONTEND_URL, str(Path(__file__).parent / FRONTEND_FILE), False)]
+    )
+    return True
+
+
+async def _async_card_url(hass: HomeAssistant) -> str:
+    """Card URL with the version, so browsers fetch the new file after an update."""
+    integration = await async_get_integration(hass, DOMAIN)
+    return f"{FRONTEND_URL}?v={integration.version}"
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Timer Card from a config entry."""
     await _async_setup_runtime(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    add_extra_js_url(hass, await _async_card_url(hass))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a config entry (only unloads the sensor platform; data stays loaded)."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    """Unload the sensor platform and the card (timers and services stay loaded)."""
+    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded:
+        remove_extra_js_url(hass, await _async_card_url(hass))
+    return unloaded
 
 
 async def _async_setup_runtime(hass: HomeAssistant) -> None:
-    """Set up runtime state, register services and serve the frontend."""
+    """Set up runtime state and register services."""
     if hass.data.get(DOMAIN, {}).get("setup_done"):
         return
 
@@ -697,44 +723,3 @@ async def _async_setup_runtime(hass: HomeAssistant) -> None:
     hass.services.async_register(
         DOMAIN, SERVICE_CLEAR_FINISHED, _handle_clear, schema=CLEAR_SCHEMA
     )
-
-    # --- Frontend -----------------------------------------------------------
-    frontend_path = os.path.join(os.path.dirname(__file__), FRONTEND_FILE)
-
-    # Register static path. register_static_paths is the newer API; fall back to
-    # register_static_path for older HA versions.
-    try:
-        from homeassistant.components.http import StaticPathConfig  # type: ignore
-
-        await hass.http.async_register_static_paths(
-            [StaticPathConfig(FRONTEND_URL, frontend_path, False)]
-        )
-    except Exception:  # noqa: BLE001
-        try:
-            hass.http.register_static_path(FRONTEND_URL, frontend_path, False)
-        except Exception:  # noqa: BLE001
-            _LOGGER.exception("Failed to register Timer Card frontend static path")
-            return
-
-    # Add a version query so HA invalidates the browser cache when the
-    # integration is updated.
-    manifest_path = os.path.join(os.path.dirname(__file__), "manifest.json")
-
-    def _load_version() -> str:
-        try:
-            import json
-
-            with open(manifest_path, "r", encoding="utf-8") as f:
-                manifest = json.load(f)
-            return str(manifest.get("version", "0"))
-        except Exception:  # noqa: BLE001
-            return "0"
-
-    # Read on the executor to avoid blocking the event loop.
-    version = await hass.async_add_executor_job(_load_version)
-
-    versioned_url = f"{FRONTEND_URL}?v={version}"
-
-    from homeassistant.components.frontend import add_extra_js_url
-
-    add_extra_js_url(hass, versioned_url)
